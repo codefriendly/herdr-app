@@ -669,7 +669,18 @@ export default class Settings extends View {
         this.row(t, "Dark", null, this.themePicker(t, false)),
         this.row(t, "Light", null, this.themePicker(t, true)),
       ], "For the layout you're in: each layout keeps its own light and dark theme."))
-      .child(this.group(t, "Size and fonts", typography));
+      .child(this.group(t, "Size and fonts", typography))
+      .child(this.group(t, "Panes", [this.row(t, "Focus panes on hover", "The pane under the pointer takes the keyboard, no click needed.", this.hoverFocusToggle(t))]));
+  }
+
+  // Off is the default: switching it off leaves settings.json without the key.
+  hoverFocusToggle(t) {
+    const on = this.person.focus_pane_on_hover === true;
+    return this.toggle(t, "st-hover-focus", on, (_e, cx) =>
+      this.change((p) => {
+        if (on) delete p.focus_pane_on_hover;
+        else p.focus_pane_on_hover = true;
+      }, cx));
   }
 
   keyboard(t) {
