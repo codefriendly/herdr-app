@@ -407,6 +407,9 @@ pub struct Person {
     /// A draggable scroll position thumb at a terminal pane's right edge.
     #[serde(skip_serializing_if = "is_true")]
     pub pane_scrollbars: bool,
+    /// Focus a pane when the pointer moves onto it. Off unless set to true.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub focus_pane_on_hover: bool,
     /// Minimum terminal text contrast ratio; 1 leaves program colors unchanged.
     pub minimum_contrast: f32,
     /// macOS Option sends Alt shortcuts, or follows the keyboard layout.
@@ -476,6 +479,7 @@ impl Default for Person {
             clipboard_write: true,
             copy_on_select: true,
             pane_scrollbars: true,
+            focus_pane_on_hover: false,
             minimum_contrast: 1.0,
             option_as_alt: OptionAsAlt::Auto,
             appearance: Appearance::System,
@@ -524,6 +528,7 @@ pub struct Settings {
     pub terminal_opacity: f32,
     pub clipboard_write: bool,
     pub copy_on_select: bool,
+    pub focus_pane_on_hover: bool,
     pub minimum_contrast: f32,
     pub option_as_alt: OptionAsAlt,
     pub sounds: Sounds,
@@ -572,6 +577,7 @@ impl Default for Settings {
             terminal_opacity: 1.0,
             clipboard_write: true,
             copy_on_select: true,
+            focus_pane_on_hover: false,
             minimum_contrast: 1.0,
             option_as_alt: OptionAsAlt::Auto,
             sounds: Sounds::default(),
@@ -617,6 +623,7 @@ impl Settings {
             sounds: person.sounds.clone(),
             clipboard_write: person.clipboard_write,
             copy_on_select: person.copy_on_select,
+            focus_pane_on_hover: person.focus_pane_on_hover,
             minimum_contrast: person.minimum_contrast,
             option_as_alt: person.option_as_alt,
         }
@@ -1061,6 +1068,16 @@ mod tests {
             assert_eq!(serde_json::to_value(person).unwrap()["minimum_contrast"], serde_json::json!(ratio));
             assert_eq!(settings.problems().is_empty(), (1.0..=21.0).contains(&ratio));
         }
+    }
+
+    #[test]
+    fn hover_focus_defaults_off_and_can_be_enabled() {
+        let default: Person = serde_json::from_str("{}").unwrap();
+        assert!(!default.focus_pane_on_hover);
+        assert!(serde_json::to_value(&default).unwrap().get("focus_pane_on_hover").is_none());
+        let on: Person = serde_json::from_str(r#"{"focus_pane_on_hover":true}"#).unwrap();
+        assert!(Settings::compose(&on, &crate::layout::Look::default(), true).focus_pane_on_hover);
+        assert_eq!(serde_json::to_value(on).unwrap()["focus_pane_on_hover"], true);
     }
 
     #[test]

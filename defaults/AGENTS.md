@@ -856,6 +856,12 @@ What's about the user, never a look:
   pane's right edge (default `true`). It shows only when the pane has
   scrollback — never on the alternate screen (editors, pagers) — and
   drags to move through it.
+- `focus_pane_on_hover`: `true` focuses a pane (terminal or mod) when the
+  pointer moves onto it (default `false`). It waits while a mouse button is
+  held (selecting, dragging), while a dialog or popup is open, and while a mod
+  or one of its inputs has the keyboard; a click gives it back. Moving focus
+  with keys never jumps back to the pane under a still pointer.
+  Available in Settings → Look → Panes.
 - `telemetry`: `false` stops anonymous usage data and deletes what wasn't
   sent (on when absent; Settings → Privacy shows each report word for
   word, and `telemetry()` in mods). Once a day the app sends counts:
